@@ -92,10 +92,10 @@ class MainPage:
         )
         self.obstacles_yes.pack(side=tk.LEFT, padx=30)
 
-        self._update_obstacles_visibility()
+        self.desc_frame = tk.Frame(self.root, bg="#34495e", padx=20, pady=15)
+        self.desc_frame.pack(pady=15)
 
-        desc_frame = tk.Frame(self.root, bg="#34495e", padx=20, pady=15)
-        desc_frame.pack(pady=15)
+        self._update_obstacles_visibility()
 
         desc_text = (
             "简单：速度较慢，无障碍物\n"
@@ -103,7 +103,7 @@ class MainPage:
             "困难：速度最快，自动添加障碍物"
         )
         desc_label = tk.Label(
-            desc_frame,
+            self.desc_frame,
             text=desc_text,
             font=("Arial", 11),
             bg="#34495e",
@@ -156,14 +156,18 @@ class MainPage:
 
     def _update_obstacles_visibility(self):
         difficulty = self.selected_difficulty.get()
+        
         if difficulty == SnakeGame.HARD:
-            self.obstacles_frame.pack_forget()
+            if self.obstacles_frame.winfo_ismapped():
+                self.obstacles_frame.pack_forget()
         else:
-            self.obstacles_frame.pack(pady=20)
+            if not self.obstacles_frame.winfo_ismapped():
+                self.obstacles_frame.pack(pady=20, before=self.desc_frame)
+            
             if difficulty == SnakeGame.EASY:
+                self.obstacles_yes.config(state=tk.NORMAL)
                 self.has_obstacles.set(False)
                 self.obstacles_yes.config(state=tk.DISABLED)
-                self.obstacles_no.config(state=tk.NORMAL)
                 self.obstacles_label.config(text="简单模式无需障碍物")
             else:
                 self.obstacles_yes.config(state=tk.NORMAL)
